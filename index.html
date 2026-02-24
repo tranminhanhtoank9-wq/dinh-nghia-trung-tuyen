@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khám Phá Đường Trung Tuyến</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- KaTeX for Math -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', sans-serif; background-color: #f0fdfa; color: #1e293b; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid rgba(255,255,255,0.2); }
+        .blank-drop { display: inline-block; min-width: 120px; height: 36px; border-bottom: 2px dashed #0d9488; text-align: center; vertical-align: middle; padding: 0 10px; color: #0d9488; font-weight: bold; cursor: pointer; transition: all 0.3s; background-color: #f0fdfa; border-radius: 6px; margin: 0 5px; }
+        .blank-drop:hover { background-color: #ccfbf1; }
+        .word-btn { transition: transform 0.2s, box-shadow 0.2s; }
+        .word-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .word-used { opacity: 0.4; pointer-events: none; }
+        
+        /* SVG Animations */
+        .draw-line { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: draw 2s ease forwards 0.5s; }
+        @keyframes draw { to { stroke-dashoffset: 0; } }
+        
+        .pulse-point { animation: pulse-point 1.5s infinite alternate; transform-origin: center; }
+        @keyframes pulse-point { 0% { transform: scale(1); } 100% { transform: scale(1.5); fill: #f43f5e; } }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Screen 1: Login -->
+    <div id="login-screen" class="glass-card rounded-3xl p-8 max-w-md w-full text-center">
+        <div class="mb-6 text-teal-600 text-6xl"><i class="fa-solid fa-shapes"></i></div>
+        <h1 class="text-3xl font-extrabold text-teal-700 mb-2">Hành Trình Khám Phá</h1>
+        <p class="text-slate-500 mb-6 font-semibold">Bí ẩn của tam giác</p>
+        
+        <p class="text-sm text-slate-600 mb-6 text-left">
+            Chào mừng bạn đến với thử thách Toán học! Hôm nay chúng ta sẽ cùng nhau tìm ra một định nghĩa mới vô cùng thú vị trong tam giác.
+        </p>
+
+        <input type="text" id="student-name" placeholder="Nhập tên của bạn (không bắt buộc)..." class="w-full px-4 py-3 rounded-xl border-2 border-teal-200 focus:border-teal-500 focus:outline-none mb-6 text-lg text-center font-semibold text-teal-800">
+        
+        <button onclick="startGame()" class="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-200 text-lg">
+            Bắt đầu khám phá <i class="fa-solid fa-rocket ml-2"></i>
+        </button>
+    </div>
+
+    <!-- Screen 2: Main Activity -->
+    <div id="game-screen" class="hidden glass-card rounded-3xl p-6 w-full max-w-5xl flex flex-col md:flex-row gap-6">
+        
+        <!-- Left Column: Visuals & Info -->
+        <div class="w-full md:w-5/12 flex flex-col items-center border-b md:border-b-0 md:border-r border-slate-200 pb-4 md:pb-0 md:pr-6">
+            <div class="w-full flex justify-between items-center mb-4">
+                <div class="bg-teal-100 text-teal-800 px-4 py-1 rounded-full font-bold text-sm">
+                    <i class="fa-solid fa-user-astronaut mr-2"></i><span id="display-name">Học sinh</span>
+                </div>
+                <div class="bg-rose-100 text-rose-800 px-4 py-1 rounded-full font-bold text-sm flex items-center">
+                    <i class="fa-solid fa-clock mr-2 animate-pulse"></i><span id="timer">05:00</span>
+                </div>
+            </div>
+
+            <!-- SVG Triangle Graphic (Scalene Triangle / Tam giác thường) -->
+            <div class="relative w-full aspect-square bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-center p-4">
+                <svg viewBox="0 0 320 250" class="w-full h-full overflow-visible">
+                    <!-- Triangle ABC -->
+                    <polygon points="100,40 40,220 280,220" fill="#e0f2fe" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+                    
+                    <!-- Line AM (Median) -->
+                    <line x1="100" y1="40" x2="160" y2="220" stroke="#f43f5e" stroke-width="4" stroke-dasharray="6,4" class="draw-line" />
+                    
+                    <!-- Midpoint Marks for BM and MC -->
+                    <line x1="95" y1="210" x2="105" y2="230" stroke="#0f172a" stroke-width="2" />
+                    <line x1="215" y1="210" x2="225" y2="230" stroke="#0f172a" stroke-width="2" />
+
+                    <!-- Points -->
+                    <circle cx="100" cy="40" r="5" fill="#0f172a" class="pulse-point"/> <!-- A -->
+                    <circle cx="40" cy="220" r="5" fill="#0f172a"/> <!-- B -->
+                    <circle cx="280" cy="220" r="5" fill="#0f172a"/> <!-- C -->
+                    <circle cx="160" cy="220" r="5" fill="#f59e0b" class="pulse-point"/> <!-- M -->
+
+                    <!-- Labels -->
+                    <text x="100" y="25" text-anchor="middle" font-weight="bold" font-size="20" fill="#0f172a">A</text>
+                    <text x="25" y="235" text-anchor="middle" font-weight="bold" font-size="20" fill="#0f172a">B</text>
+                    <text x="295" y="235" text-anchor="middle" font-weight="bold" font-size="20" fill="#0f172a">C</text>
+                    <text x="160" y="245" text-anchor="middle" font-weight="bold" font-size="20" fill="#f59e0b">M</text>
+                </svg>
+            </div>
+            
+            <div class="mt-4 bg-white border border-slate-200 py-2 px-4 rounded-lg shadow-sm text-center w-full">
+                <p class="text-base text-slate-800 font-bold"><i class="fa-solid fa-pen-ruler text-teal-600 mr-2"></i>AM là đường trung tuyến trong tam giác ABC.</p>
+            </div>
+        </div>
+
+        <!-- Right Column: Interactive Questions -->
+        <div class="w-full md:w-7/12 flex flex-col justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-teal-700 mb-4 border-b-2 border-teal-100 pb-2">Nhiệm vụ của bạn</h2>
+                
+                <!-- Guiding Questions -->
+                <div class="mb-4 bg-yellow-50 p-4 rounded-xl border border-yellow-200">
+                    <p class="text-sm font-semibold mb-2 text-yellow-800"><i class="fa-regular fa-lightbulb mr-2"></i>Hãy quan sát hình vẽ bên trái:</p>
+                    <ul class="list-decimal pl-5 text-sm space-y-2 text-slate-700">
+                        <li>Điểm \(M\) chia đoạn \(BC\) thành hai phần bằng nhau (\(MB = MC\)). Vậy \(M\) gọi là gì của đoạn thẳng \(BC\)?</li>
+                        <li>Điểm \(A\) nằm đối diện với cạnh \(BC\). \(A\) được gọi là gì của tam giác \(ABC\)?</li>
+                    </ul>
+                </div>
+
+                <!-- Fill in the blank sentence -->
+                <p class="text-lg text-slate-800 leading-relaxed font-medium mt-6 mb-4">
+                    Từ các gợi ý trên, hãy chọn từ bên dưới điền vào chỗ trống để tạo thành định nghĩa và chú ý chuẩn xác:
+                </p>
+                
+                <div class="bg-white p-5 rounded-2xl border-2 border-slate-100 shadow-inner text-lg leading-loose text-center mb-6">
+                    Đoạn thẳng nối <span class="blank-drop" id="blank-1" onclick="returnWord(1)">1</span> 
+                    của tam giác với <span class="blank-drop" id="blank-2" onclick="returnWord(2)">2</span> 
+                    của <span class="blank-drop" id="blank-3" onclick="returnWord(3)">3</span> 
+                    gọi là <span class="blank-drop" id="blank-4" onclick="returnWord(4)">4</span> của tam giác đó.<br>
+                    <span class="text-rose-600 font-bold mt-2 inline-block">Chú ý: Trong một tam giác có tối đa <span class="blank-drop !border-rose-400 !text-rose-600" id="blank-5" onclick="returnWord(5)">5</span> đường trung tuyến.</span>
+                </div>
+
+                <!-- Word Bank -->
+                <div class="flex flex-wrap gap-2 justify-center" id="word-bank">
+                    <!-- Buttons will be injected by JS -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-4 mt-8">
+                <button onclick="showHint()" class="flex-1 bg-amber-400 hover:bg-amber-500 text-white font-bold py-3 px-4 rounded-xl shadow transition duration-200">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Gợi ý
+                </button>
+                <button onclick="checkAnswer()" class="flex-1 bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-4 rounded-xl shadow transition duration-200">
+                    Kiểm tra <i class="fa-solid fa-check ml-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Hint Modal -->
+    <div id="hint-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl transform scale-95 transition-transform duration-300">
+            <div class="text-amber-500 text-5xl mb-4 text-center"><i class="fa-regular fa-face-smile-wink"></i></div>
+            <h3 class="text-2xl font-bold text-center text-slate-800 mb-3">Gợi ý kiến thức</h3>
+            <p class="text-slate-600 mb-4 leading-relaxed text-justify">
+                Bạn đang đi đúng hướng rồi đấy! Hãy phân tích từng chi tiết nhé:<br><br>
+                - Điểm chia đôi một đoạn thẳng được gọi là gì nhỉ?<br>
+                - Tam giác có 3 góc, 3 cạnh và 3 <b>...</b><br>
+                - Từ mỗi đỉnh ta có thể kẻ được bao nhiêu đường trung tuyến xuống cạnh đối diện?<br>
+                Đừng ngại thử sai, hãy chọn đáp án bạn cho là hợp lý nhất!
+            </p>
+            <button onclick="closeModal('hint-modal')" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 rounded-xl transition">Đã hiểu!</button>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl transform scale-95 transition-transform duration-300 text-center">
+            <div class="text-teal-500 text-6xl mb-4"><i class="fa-solid fa-medal"></i></div>
+            <h3 class="text-3xl font-extrabold text-teal-600 mb-2">Hoàn thành!</h3>
+            <p class="text-slate-600 mb-4 font-semibold text-lg" id="success-message">Bạn đã trả lời đúng X/5 chỗ trống.</p>
+            
+            <div class="bg-teal-50 border border-teal-200 p-4 rounded-xl text-left mb-6">
+                <h4 class="font-bold text-teal-800 border-b border-teal-200 pb-2 mb-2">
+                    <i class="fa-solid fa-book-open mr-2"></i>Hãy ghi bài vào vở nhé!
+                </h4>
+                <p class="text-slate-800 leading-relaxed font-medium">
+                    Đoạn thẳng \(AM\) nối <span class="text-teal-700">đỉnh</span> \(A\) của tam giác với <span class="text-teal-700">trung điểm</span> \(M\) của <span class="text-teal-700">cạnh đối diện</span> \(BC\) gọi là <span class="text-teal-700">đường trung tuyến</span> (xuất phát từ đỉnh A) của tam giác đó.
+                </p>
+                <div class="mt-4 bg-rose-50 border border-rose-200 p-3 rounded-lg flex items-start gap-3">
+                    <i class="fa-solid fa-star text-rose-500 mt-1 text-lg"></i>
+                    <p class="text-base text-rose-800 font-bold">Chú ý: Mỗi tam giác có tối đa <span class="text-rose-600">ba</span> đường trung tuyến.</p>
+                </div>
+            </div>
+
+            <button onclick="location.reload()" class="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl shadow-lg transition text-lg">Làm lại bài tập</button>
+        </div>
+    </div>
+
+    <!-- Fail Modal -->
+    <div id="fail-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl transform scale-95 transition-transform duration-300 text-center">
+            <div class="text-rose-500 text-6xl mb-4"><i class="fa-solid fa-rotate-right"></i></div>
+            <h3 class="text-2xl font-bold text-slate-800 mb-3">Chưa chính xác</h3>
+            <p class="text-slate-600 mb-6 text-lg" id="fail-message">Bạn trả lời đúng X/5 chỗ trống.<br>Hãy thử lại lần nữa nhé!</p>
+            <button onclick="closeModal('fail-modal')" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 rounded-xl shadow-lg transition text-lg">Thử lại ngay</button>
+        </div>
+    </div>
+
+    <!-- Timeout Modal -->
+    <div id="timeout-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl transform scale-95 transition-transform duration-300 text-center">
+            <div class="text-slate-500 text-6xl mb-4"><i class="fa-regular fa-hourglass-half"></i></div>
+            <h3 class="text-2xl font-bold text-slate-800 mb-3">Hết giờ rồi!</h3>
+            <p class="text-slate-600 mb-6">Đừng buồn, tốc độ sẽ cải thiện khi bạn nắm vững kiến thức. Hãy thử sức lại nhé!</p>
+            <button onclick="location.reload()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl shadow-lg transition">Làm lại</button>
+        </div>
+    </div>
+
+    <script>
+        // Init KaTeX
+        document.addEventListener("DOMContentLoaded", function() {
+            if (typeof renderMathInElement === "function") {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: "\\(", right: "\\)", display: false},
+                        {left: "\\[", right: "\\]", display: true}
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
+
+        // Game State
+        const CORRECT_ANSWERS = {
+            1: "đỉnh",
+            2: "trung điểm",
+            3: "cạnh đối diện",
+            4: "đường trung tuyến",
+            5: "ba"
+        };
+        
+        const WORD_BANK = [
+            "trọng tâm", "đỉnh", "cạnh đối diện", 
+            "đường cao", "trung điểm", "đường trung tuyến", "đường phân giác",
+            "ba", "hai", "một"
+        ];
+
+        let currentBlanks = { 1: null, 2: null, 3: null, 4: null, 5: null };
+        let timerInterval;
+        let timeLeft = 300; // 5 minutes in seconds
+
+        // Initialize Word Bank
+        function initWordBank() {
+            const bank = document.getElementById('word-bank');
+            bank.innerHTML = '';
+            
+            // Shuffle word bank to make it dynamic
+            const shuffledWords = [...WORD_BANK].sort(() => Math.random() - 0.5);
+
+            shuffledWords.forEach((word, index) => {
+                const btn = document.createElement('button');
+                btn.id = `word-${index}`;
+                btn.className = "word-btn bg-white border-2 border-teal-500 text-teal-700 px-3 py-1.5 rounded-lg font-semibold shadow-sm hover:bg-teal-50 text-sm md:text-base";
+                btn.innerText = word;
+                btn.onclick = () => selectWord(word, btn.id);
+                bank.appendChild(btn);
+            });
+        }
+
+        // Start Game
+        function startGame() {
+            let nameInput = document.getElementById('student-name').value.trim();
+            if (!nameInput) {
+                nameInput = "Học sinh"; // Không bắt buộc nhập tên, gán mặc định nếu để trống
+            }
+
+            document.getElementById('display-name').innerText = nameInput;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            initWordBank();
+            startTimer();
+            
+            // Trigger math render again for dynamic content if any
+            if (typeof renderMathInElement === "function") {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: "\\(", right: "\\)", display: false},
+                        {left: "\\[", right: "\\]", display: true}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Timer Logic
+        function startTimer() {
+            const timerDisplay = document.getElementById('timer');
+            timerInterval = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    openModal('timeout-modal');
+                    return;
+                }
+                
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+                const seconds = (timeLeft % 60).toString().padStart(2, '0');
+                timerDisplay.innerText = `${minutes}:${seconds}`;
+
+                // Warning color
+                if(timeLeft <= 60) {
+                    timerDisplay.parentElement.classList.remove('bg-rose-100', 'text-rose-800');
+                    timerDisplay.parentElement.classList.add('bg-red-500', 'text-white');
+                }
+            }, 1000);
+        }
+
+        // Word Selection Logic
+        function selectWord(word, btnId) {
+            // Find first empty blank
+            let targetBlank = null;
+            for (let i = 1; i <= 5; i++) {
+                if (!currentBlanks[i]) {
+                    targetBlank = i;
+                    break;
+                }
+            }
+
+            if (targetBlank !== null) {
+                // Fill the blank
+                currentBlanks[targetBlank] = { word: word, sourceBtn: btnId };
+                const blankEl = document.getElementById(`blank-${targetBlank}`);
+                blankEl.innerText = word;
+                blankEl.classList.remove('border-dashed', 'text-teal-800', 'text-rose-600', 'border-rose-400');
+                blankEl.classList.add('border-solid', 'bg-teal-100', 'text-teal-900');
+
+                // Disable button
+                const btn = document.getElementById(btnId);
+                btn.classList.add('word-used');
+            }
+        }
+
+        // Return word to bank
+        function returnWord(blankId) {
+            const blankData = currentBlanks[blankId];
+            if (blankData) {
+                // Enable button
+                const btn = document.getElementById(blankData.sourceBtn);
+                btn.classList.remove('word-used');
+
+                // Clear blank
+                currentBlanks[blankId] = null;
+                const blankEl = document.getElementById(`blank-${blankId}`);
+                blankEl.innerText = blankId;
+                blankEl.classList.add('border-dashed');
+                blankEl.classList.remove('border-solid', 'bg-teal-100', 'text-teal-900');
+                
+                if(blankId === 5) {
+                    blankEl.classList.add('border-rose-400', 'text-rose-600');
+                } else {
+                    blankEl.classList.add('text-teal-800');
+                }
+            }
+        }
+
+        // Check Answer
+        function checkAnswer() {
+            let filledCount = 0;
+            // Check if all blanks filled
+            for (let i = 1; i <= 5; i++) {
+                if (currentBlanks[i]) {
+                    filledCount++;
+                }
+            }
+            
+            if(filledCount < 5) {
+                alert("Hãy điền đầy đủ các ô trống trước khi kiểm tra nhé!");
+                return;
+            }
+
+            let correctCount = 0;
+            for (let i = 1; i <= 5; i++) {
+                if (currentBlanks[i].word === CORRECT_ANSWERS[i]) {
+                    correctCount++;
+                }
+            }
+
+            let percentage = (correctCount / 5) * 100;
+
+            if (percentage >= 50) {
+                // Dành cho >= 50%
+                clearInterval(timerInterval);
+                document.getElementById('success-message').innerText = `Bạn đã trả lời đúng ${correctCount}/5 chỗ trống.`;
+                openModal('success-modal');
+            } else {
+                // Dành cho < 50%
+                document.getElementById('fail-message').innerHTML = `Bạn trả lời đúng ${correctCount}/5 chỗ trống (dưới 50%).<br>Hãy thử lại lần nữa nhé!`;
+                openModal('fail-modal');
+            }
+        }
+
+        // Modals Logic
+        function showHint() {
+            openModal('hint-modal');
+        }
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            // small delay to trigger transition
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.children[0].classList.remove('scale-95');
+                modal.children[0].classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('opacity-0');
+            modal.children[0].classList.remove('scale-100');
+            modal.children[0].classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
